@@ -9,8 +9,9 @@ import java.io.FileNotFoundException
 import java.io.IOException
 
 
-class StandingsStorage(context: Context) {
-    private val filesDir = context.applicationContext.filesDir
+class StandingsStorage(filesDir: File) {
+    constructor(context: Context) : this(context.applicationContext.filesDir)
+
     private val cacheFile = AtomicFile(File(filesDir, "standings_cache.json"))
     private val manualBackupFile = AtomicFile(File(filesDir, "standings_manual_backup.json"))
 

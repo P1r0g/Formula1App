@@ -32,13 +32,23 @@ data class StandingsUiState(
     val showingSavedStandings: Boolean = false
 )
 
-class StandingsViewModel(application: Application) : AndroidViewModel(application) {
-    private val repository by lazy {
-        StandingsRepository(Formula1Database.getInstance(application))
-    }
-    private val storage = StandingsStorage(application)
+class StandingsViewModel(
+    application: Application,
+    repositoryProvider: () -> StandingsRepository,
+    private val storage: StandingsStorage,
+    private val hasValidatedInternet: () -> Boolean,
+    writeExport: (suspend (StandingsBackup) -> Boolean)? = null
+) : AndroidViewModel(application) {
+    constructor(application: Application) : this(
+        application = application,
+        repositoryProvider = { StandingsRepository(Formula1Database.getInstance(application)) },
+        storage = StandingsStorage(application),
+        hasValidatedInternet = { checkValidatedInternet(application) }
+    )
+
+    private val repository by lazy(repositoryProvider)
     private val fileStorage = StandingsFileStorage(application)
-    private val connectivity = application.getSystemService(ConnectivityManager::class.java)
+    private val writeStandingsExport = writeExport ?: fileStorage::write
 
     private val _uiState = MutableStateFlow(StandingsUiState())
     val uiState = _uiState.asStateFlow()
@@ -187,7 +197,7 @@ class StandingsViewModel(application: Application) : AndroidViewModel(applicatio
 
         val snapshot = StandingsBackup(standings, System.currentTimeMillis())
         try {
-            fileStorage.write(snapshot)
+            writeStandingsExport(snapshot)
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
@@ -195,14 +205,14 @@ class StandingsViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
-    private fun hasValidatedInternet(): Boolean {
-        val manager = connectivity ?: return false
-        val network = manager.activeNetwork ?: return false
-        return manager.getNetworkCapabilities(network)
-            ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
-    }
-
     private companion object {
         const val TAG = "F1Standings"
+
+        fun checkValidatedInternet(application: Application): Boolean {
+            val manager = application.getSystemService(ConnectivityManager::class.java) ?: return false
+            val network = manager.activeNetwork ?: return false
+            return manager.getNetworkCapabilities(network)
+                ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
+        }
     }
 }

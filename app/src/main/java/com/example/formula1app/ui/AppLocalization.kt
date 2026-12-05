@@ -7,16 +7,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
-import com.example.formula1app.data.AppState
+import com.example.formula1app.data.LocalAppState
 import java.util.Locale
 
 @Composable
 fun AppLocalization(
     content: @Composable () -> Unit
 ) {
+    val appState = LocalAppState.current
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
-    val languageCode = AppState.languageCode
+    val languageCode = appState.languageCode
 
     val localizedContext = remember(
         context,

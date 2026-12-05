@@ -21,7 +21,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.formula1app.R
-import com.example.formula1app.data.AppState
+import com.example.formula1app.data.LocalAppState
 import java.text.DateFormat
 import java.util.Date
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -31,8 +31,9 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun BackupSettingsCard(standingsViewModel: StandingsViewModel) {
+    val appState = LocalAppState.current
     val state by standingsViewModel.uiState.collectAsStateWithLifecycle()
-    val backup = AppState.standingsBackup
+    val backup = appState.standingsBackup
     val hasData = state.standings.isNotEmpty()
     val locale = LocalConfiguration.current.locales[0]
     val scope = rememberCoroutineScope()
@@ -94,7 +95,7 @@ fun BackupSettingsCard(standingsViewModel: StandingsViewModel) {
                 modifier = Modifier.fillMaxWidth(),
                 enabled = hasData,
                 onClick = {
-                    message = if (AppState.createBackup(state.standings)) {
+                    message = if (appState.createBackup(state.standings)) {
                         R.string.backup_saved
                     } else {
                         R.string.backup_no_data
@@ -138,7 +139,7 @@ fun BackupSettingsCard(standingsViewModel: StandingsViewModel) {
                 modifier = Modifier.fillMaxWidth(),
                 enabled = backup != null,
                 onClick = {
-                    AppState.deleteBackup()
+                    appState.deleteBackup()
                     message = R.string.backup_deleted
                 }
             ) {

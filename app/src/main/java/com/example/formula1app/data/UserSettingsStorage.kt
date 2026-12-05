@@ -1,8 +1,11 @@
 package com.example.formula1app.data
 
 import android.content.Context
+import android.content.SharedPreferences
 import android.os.Build
 import android.util.Base64
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
@@ -25,12 +28,14 @@ data class AppearanceSettings(
     val languageCode: String
 )
 
-class UserSettingsStorage(context: Context) {
-    private val appContext = context.applicationContext
-    private val profilePreferences by lazy {
-        appContext.getSharedPreferences("f1_profile", Context.MODE_PRIVATE)
-    }
-    private val appearanceStore = appContext.appearanceDataStore
+class UserSettingsStorage(
+    private val profilePreferences: SharedPreferences,
+    private val appearanceStore: DataStore<Preferences>
+) {
+    constructor(context: Context) : this(
+        context.applicationContext.getSharedPreferences("f1_profile", Context.MODE_PRIVATE),
+        context.applicationContext.appearanceDataStore
+    )
 
     val appearance = appearanceStore.data
         .catch { error ->

@@ -17,7 +17,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import com.example.formula1app.data.AppState
+import com.example.formula1app.data.LocalAppState
 import com.example.formula1app.data.StandingsViewModel
 import com.example.formula1app.screens.ContentScreen
 import com.example.formula1app.screens.RegistrationScreen
@@ -54,6 +54,7 @@ sealed interface AppDestination : NavKey {
 fun AppNavigation(
     standingsViewModel: StandingsViewModel, onExit: () -> Unit
 ) {
+    val appState = LocalAppState.current
     val lifecycleLogger = remember { ScreenLifecycleLogger() }
     val backStack = rememberNavBackStack(AppDestination.Start)
     val context = LocalContext.current
@@ -63,23 +64,23 @@ fun AppNavigation(
         ActivityResultContracts.RequestPermission()
     ) {
         waitingForStoragePermission = false
-        if (AppState.isSignedIn) standingsViewModel.loadIfNeeded()
+        if (appState.isSignedIn) standingsViewModel.loadIfNeeded()
     }
 
     var initialLogin by rememberSaveable {
-        mutableStateOf(AppState.userProfile?.login.orEmpty())
+        mutableStateOf(appState.userProfile?.login.orEmpty())
     }
 
     var loginFormVersion by rememberSaveable {
         mutableStateOf(0)
     }
 
-    LaunchedEffect(AppState.isSignedIn) {
+    LaunchedEffect(appState.isSignedIn) {
         val hasProtectedScreens = backStack.any { destination ->
             destination == AppDestination.Content || destination == AppDestination.Settings
         }
 
-        if (!AppState.isSignedIn && hasProtectedScreens) {
+        if (!appState.isSignedIn && hasProtectedScreens) {
             backStack.clear()
             backStack.add(AppDestination.Start)
         }
@@ -115,7 +116,7 @@ fun AppNavigation(
                         }
                     }, onLoginSuccess = {
                         if (backStack.lastOrNull() == AppDestination.Start) {
-                            AppState.isSignedIn = true
+                            appState.isSignedIn = true
                             backStack.clear()
                             backStack.add(AppDestination.Content)
                         }
@@ -132,7 +133,7 @@ fun AppNavigation(
                         loginFormVersion++
                         navigateBack()
                     }
-                }, onBack = {
+                }, onSaveProfile = appState::saveProfile, onBack = {
                     if (backStack.lastOrNull() == AppDestination.Registration) {
                         navigateBack()
                     }
@@ -142,7 +143,7 @@ fun AppNavigation(
             entry<AppDestination.Content> {
                 lifecycleLogger.Observe("ContentScreen")
 
-                if (!AppState.isSignedIn) return@entry
+                if (!appState.isSignedIn) return@entry
 
                 val state by standingsViewModel.uiState.collectAsStateWithLifecycle()
                 LaunchedEffect(standingsViewModel) {
@@ -178,7 +179,7 @@ fun AppNavigation(
 
             entry<AppDestination.Settings> {
                 lifecycleLogger.Observe("SettingsScreen")
-                if (!AppState.isSignedIn) return@entry
+                if (!appState.isSignedIn) return@entry
 
                 val state by standingsViewModel.uiState.collectAsStateWithLifecycle()
                 LaunchedEffect(standingsViewModel) {

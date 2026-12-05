@@ -4,14 +4,20 @@ import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-object AppState {
-    private lateinit var standingsStorage: StandingsStorage
-    private lateinit var settingsStorage: UserSettingsStorage
+val LocalAppState = staticCompositionLocalOf<AppState> { error("AppState was not provided") }
+
+class AppState(
+    private val settingsStorage: UserSettingsStorage,
+    private val standingsStorage: StandingsStorage
+) {
+    constructor(context: Context) : this(UserSettingsStorage(context), StandingsStorage(context))
+
     private val profileMutex = Mutex()
 
     var settingsLoaded: Boolean by mutableStateOf(false)
@@ -24,16 +30,8 @@ object AppState {
     var languageCode: String by mutableStateOf("ru")
         private set
 
-    var standingsBackup: StandingsBackup? by mutableStateOf(null)
+    var standingsBackup: StandingsBackup? by mutableStateOf(standingsStorage.readManualBackup())
         private set
-
-    fun initializeStorage(context: Context) {
-        if (::standingsStorage.isInitialized) return
-
-        settingsStorage = UserSettingsStorage(context)
-        standingsStorage = StandingsStorage(context)
-        standingsBackup = standingsStorage.readManualBackup()
-    }
 
     suspend fun observeUserSettings() {
         if (!settingsLoaded) userProfile = settingsStorage.readProfile()
@@ -62,13 +60,6 @@ object AppState {
     suspend fun updateDarkTheme(darkTheme: Boolean) = settingsStorage.setDarkTheme(darkTheme)
 
     suspend fun updateLanguage(languageCode: String) = settingsStorage.setLanguage(languageCode)
-
-    fun initializeStandingsStorage(context: Context) {
-        if (::standingsStorage.isInitialized) return
-
-        standingsStorage = StandingsStorage(context)
-        standingsBackup = standingsStorage.readManualBackup()
-    }
 
     fun createBackup(standings: List<DriverStanding>): Boolean {
         if (standings.isEmpty()) return false

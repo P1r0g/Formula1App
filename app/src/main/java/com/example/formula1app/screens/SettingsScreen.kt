@@ -24,11 +24,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.example.formula1app.R
-import com.example.formula1app.data.AppState
+import com.example.formula1app.data.LocalAppState
 import com.example.formula1app.ui.BackupSettingsCard
 import com.example.formula1app.ui.ProfileSettingsCard
 import com.example.formula1app.data.StandingsViewModel
@@ -46,7 +47,8 @@ fun SettingsScreen(
     standingsViewModel: StandingsViewModel,
     onBack: () -> Unit
 ) {
-    val darkTheme = AppState.darkTheme ?: isSystemInDarkTheme()
+    val appState = LocalAppState.current
+    val darkTheme = appState.darkTheme ?: isSystemInDarkTheme()
     val scope = rememberCoroutineScope()
     var saveFailed by remember { mutableStateOf(false) }
 
@@ -79,12 +81,12 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.headlineMedium
             )
 
-            val profile = AppState.userProfile
+            val profile = appState.userProfile
 
             if (profile != null) {
                 ProfileSettingsCard(
                     profile = profile,
-                    onSave = AppState::saveProfile
+                    onSave = appState::saveProfile
                 )
             }
 
@@ -114,9 +116,10 @@ fun SettingsScreen(
                         )
 
                         Switch(
+                            modifier = Modifier.testTag("settings_dark_theme"),
                             checked = darkTheme,
                             onCheckedChange = { checked ->
-                                saveAppearance { AppState.updateDarkTheme(checked) }
+                                saveAppearance { appState.updateDarkTheme(checked) }
                             }
                         )
                     }
@@ -143,17 +146,17 @@ fun SettingsScreen(
                     ) {
                         LanguageOption(
                             label = stringResource(R.string.language_russian),
-                            selected = AppState.languageCode == "ru",
+                            selected = appState.languageCode == "ru",
                             onSelect = {
-                                saveAppearance { AppState.updateLanguage("ru") }
+                                saveAppearance { appState.updateLanguage("ru") }
                             }
                         )
 
                         LanguageOption(
                             label = stringResource(R.string.language_english),
-                            selected = AppState.languageCode == "en",
+                            selected = appState.languageCode == "en",
                             onSelect = {
-                                saveAppearance { AppState.updateLanguage("en") }
+                                saveAppearance { appState.updateLanguage("en") }
                             }
                         )
                     }

@@ -24,12 +24,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.example.formula1app.R
-import com.example.formula1app.data.AppState
+import com.example.formula1app.data.LocalAppState
 import com.example.formula1app.ui.Validation
 import kotlinx.coroutines.launch
 
@@ -39,6 +40,7 @@ fun StartScreen(
     onOpenRegistration: () -> Unit,
     onLoginSuccess: () -> Unit
 ) {
+    val appState = LocalAppState.current
     var login by rememberSaveable { mutableStateOf(initialLogin) }
     var password by remember { mutableStateOf("") }
     var showErrors by rememberSaveable { mutableStateOf(false) }
@@ -66,11 +68,11 @@ fun StartScreen(
             scope.launch {
                 try {
                     when {
-                        AppState.userProfile == null -> {
+                        appState.userProfile == null -> {
                             authenticationError = R.string.error_registration_required
                         }
 
-                        AppState.matchesCredentials(enteredLogin, enteredPassword) -> {
+                        appState.matchesCredentials(enteredLogin, enteredPassword) -> {
                             onLoginSuccess()
                         }
 
@@ -110,7 +112,7 @@ fun StartScreen(
                     login = it
                     authenticationError = null
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag("start_login"),
                 label = { Text(stringResource(R.string.login_label)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
@@ -129,7 +131,7 @@ fun StartScreen(
                     password = it
                     authenticationError = null
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag("start_password"),
                 label = { Text(stringResource(R.string.password_label)) },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),

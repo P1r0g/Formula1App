@@ -10,7 +10,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
-import com.example.formula1app.data.AppState
+import com.example.formula1app.data.LocalAppState
 
 private val LightColorScheme = lightColorScheme(
     primary = LightPrimary,
@@ -96,7 +96,7 @@ private val DarkColorScheme = darkColorScheme(
 
 @Composable
 fun Formula1AppTheme(
-    darkTheme: Boolean = AppState.darkTheme ?: isSystemInDarkTheme(),
+    darkTheme: Boolean = LocalAppState.current.darkTheme ?: isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
     val colorScheme = if (darkTheme) {

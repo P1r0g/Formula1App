@@ -24,12 +24,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.example.formula1app.R
-import com.example.formula1app.data.AppState
 import com.example.formula1app.data.UserProfile
 import com.example.formula1app.ui.Validation
 import java.io.IOException
@@ -40,6 +40,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun RegistrationScreen(
     onRegistrationComplete: (String) -> Unit,
+    onSaveProfile: suspend (UserProfile, String) -> Unit,
     onBack: () -> Unit
 ) {
     var email by rememberSaveable { mutableStateOf("") }
@@ -79,7 +80,7 @@ fun RegistrationScreen(
 
             scope.launch {
                 try {
-                    AppState.saveProfile(profile, enteredPassword)
+                    onSaveProfile(profile, enteredPassword)
                     currentCoroutineContext().ensureActive()
                     onRegistrationComplete(profile.login)
                 } catch (_: IOException) {
@@ -111,7 +112,7 @@ fun RegistrationScreen(
                 value = email,
                 enabled = !saving,
                 onValueChange = { email = it },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag("registration_email"),
                 label = { Text(stringResource(R.string.email_label)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
@@ -127,7 +128,7 @@ fun RegistrationScreen(
                 value = login,
                 enabled = !saving,
                 onValueChange = { login = it },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag("registration_login"),
                 label = { Text(stringResource(R.string.login_label)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
@@ -143,7 +144,7 @@ fun RegistrationScreen(
                 value = password,
                 enabled = !saving,
                 onValueChange = { password = it },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag("registration_password"),
                 label = { Text(stringResource(R.string.password_label)) },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
@@ -160,7 +161,7 @@ fun RegistrationScreen(
                 value = confirmation,
                 enabled = !saving,
                 onValueChange = { confirmation = it },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag("registration_confirmation"),
                 label = { Text(stringResource(R.string.confirmation_label)) },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
